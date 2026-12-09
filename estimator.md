@@ -16,6 +16,10 @@ $$
 
 This is a testable prediction even without changing the RF configuration.
 
+![SSB beam geometry and the UE direction in horizontal and vertical planes](estimator_beams.svg)
+
+At the reported direction (H, V), the gain model returns one gain per beam. CHR independently provides the measured RSRP of those beams.
+
 ## 2. Inputs
 
 | Symbol | Actual field / source |
