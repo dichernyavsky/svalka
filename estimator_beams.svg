@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-label="Schematic antenna beams and UE direction in horizontal and vertical planes">
+<rect width="900" height="420" rx="12" fill="#ffffff"/>
+<g font-family="Arial,sans-serif" fill="#24364b" font-size="14">
+<text x="450" y="28" text-anchor="middle" font-size="20" font-weight="bold">One MR: antenna beams and the UE direction</text>
+<text x="235" y="54" text-anchor="middle" font-weight="bold">Horizontal plane (top view)</text>
+<text x="660" y="54" text-anchor="middle" font-weight="bold">Vertical plane (side view)</text>
+<path d="M235 85 Q86.09363058987842 154.43618040399693 235 350 Q383.90636941012156 154.43618040399693 235 85 Z" fill="#e6a14c" fill-opacity=".11" stroke="#b66a1c" stroke-width="1.8" stroke-dasharray="6 4"/>
+<path d="M235 85 Q116.75565836433252 147.8716316882865 82.26493526370575 237.73506473629428 Q172.1283683117135 203.2443416356675 235 85 Z" fill="#2864ab" fill-opacity=".12" stroke="#2864ab" stroke-width="1.5"/><line x1="235" y1="85" x2="82.26493526370575" y2="237.73506473629428" stroke="#2864ab" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="73.07254710828065" y="250.92745289171938" text-anchor="middle" font-size="11" fill="#2864ab">B1</text><path d="M235 85 Q137.05711227916072 176.33322037956978 127.00000000000001 272.06148721743875 Q204.87455480226959 215.4876390760387 235 85 Z" fill="#2864ab" fill-opacity=".12" stroke="#2864ab" stroke-width="1.5"/><line x1="235" y1="85" x2="127.00000000000001" y2="272.06148721743875" stroke="#2864ab" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="120.50000000000001" y="287.31981746663644" text-anchor="middle" font-size="11" fill="#2864ab">B2</text><path d="M235 85 Q166.02610100804554 199.79184491002687 182.74487055047177 294.58387687561526 Q242.00883126005505 218.73646729433253 235 85 Z" fill="#2864ab" fill-opacity=".12" stroke="#2864ab" stroke-width="1.5"/><line x1="235" y1="85" x2="182.74487055047177" y2="294.58387687561526" stroke="#2864ab" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="179.59988590767608" y="311.1977213172032" text-anchor="middle" font-size="11" fill="#2864ab">B3</text><path d="M235 85 Q195.8455813035311 213.0683329185697 235 301 Q274.1544186964689 213.0683329185697 235 85 Z" fill="#2864ab" fill-opacity=".12" stroke="#2864ab" stroke-width="1.5"/><line x1="235" y1="85" x2="235" y2="301" stroke="#2864ab" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="235" y="318" text-anchor="middle" font-size="11" fill="#2864ab">B4</text><path d="M235 85 Q227.99116873994495 218.73646729433253 287.2551294495282 294.58387687561526 Q303.97389899195446 199.79184491002687 235 85 Z" fill="#2864ab" fill-opacity=".12" stroke="#2864ab" stroke-width="1.5"/><line x1="235" y1="85" x2="287.2551294495282" y2="294.58387687561526" stroke="#2864ab" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="290.4001140923239" y="311.1977213172032" text-anchor="middle" font-size="11" fill="#2864ab">B5</text><path d="M235 85 Q262.8435336343143 215.99352669027124 339.7188779732088 273.9178567421095 Q331.33398606135216 178.0286489718689 235 85 Z" fill="#2864ab" fill-opacity=".12" stroke="#2864ab" stroke-width="1.5"/><line x1="235" y1="85" x2="339.7188779732088" y2="273.9178567421095" stroke="#2864ab" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="346.0214030364112" y="289.2879129349216" text-anchor="middle" font-size="11" fill="#2864ab">B6</text><path d="M235 85 Q301.96 200.978122074812 392.9723995497408 232.31164577349966 Q355.36649868038444 143.70666397799323 235 85 Z" fill="#2864ab" fill-opacity=".12" stroke="#2864ab" stroke-width="1.5"/><line x1="235" y1="85" x2="392.9723995497408" y2="232.31164577349966" stroke="#2864ab" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="402.47999767079" y="245.17762445431214" text-anchor="middle" font-size="11" fill="#2864ab">B7</text>
+<line x1="235" y1="85" x2="235" y2="336" stroke="#64748b" stroke-dasharray="4 4"/>
+<line x1="235" y1="85" x2="315.3747336815321" y2="305.82776588468846" stroke="#18785a" stroke-width="2.5" stroke-dasharray="6 4"/>
+<path d="M235 150 A65 65 0 0 0 257.2 146.1" fill="none" stroke="#18785a" stroke-width="2"/>
+<text x="267" y="139" fill="#18785a" font-size="13">H = hAoA</text>
+<rect x="226" y="74" width="18" height="22" rx="3" fill="#24364b"/>
+<rect x="307.3747336815321" y="293.82776588468846" width="16" height="24" rx="3" fill="#18785a" stroke="white" stroke-width="2"/>
+<text x="329.3747336815321" y="311.82776588468846" fill="#18785a" font-weight="bold">UE</text>
+<text x="62" y="325" fill="#b66a1c" font-size="12">Wide beam B0</text>
+<line x1="447" y1="65" x2="447" y2="350" stroke="#dce2e9"/>
+<path d="M490 329 H863" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M500 329 L517 94 L534 329 Z M505 264 H529 M509 199 H525 M513 134 H521" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<rect x="510" y="83" width="15" height="27" rx="3" fill="#24364b"/>
+<path d="M525 96 Q693 65 850 166 Q679 175 525 96 Z" fill="#2864ab" fill-opacity=".14" stroke="#2864ab" stroke-width="1.5"/>
+<path d="M525 96 Q727 63 846 285 Q667 219 525 96 Z" fill="#e6a14c" fill-opacity=".10" stroke="#b66a1c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="525" y1="96" x2="848" y2="96" stroke="#64748b" stroke-dasharray="4 4"/>
+<line x1="525" y1="96" x2="815" y2="317" stroke="#18785a" stroke-width="2.5" stroke-dasharray="6 4"/>
+<path d="M585 96 A60 60 0 0 1 572.7 132.4" stroke="#18785a" stroke-width="2" fill="none"/>
+<text x="591" y="130" fill="#18785a">V = vAoA</text>
+<text x="716" y="88" font-size="12" fill="#64748b">Horizontal reference</text>
+<rect x="808" y="303" width="14" height="25" rx="3" fill="#18785a" stroke="white" stroke-width="2"/>
+<text x="833" y="319" fill="#18785a" font-weight="bold">UE</text>
+<rect x="20" y="357" width="860" height="48" rx="8" fill="#f1f5f9"/>
+<text x="450" y="377" text-anchor="middle" font-size="13">The same measured direction is evaluated against every beam pattern to obtain Gₖ(x₀,H,V).</text>
+<text x="450" y="394" text-anchor="middle" font-size="12" fill="#526477">Schematic only: not a measured antenna pattern; AoA is a proxy for the effective propagation direction.</text>
+</g></svg>
