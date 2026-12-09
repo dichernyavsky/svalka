@@ -2,19 +2,37 @@
 
 ## 1. Idea
 
-For one MR and one serving cell, the existing antenna model assumes that every beam shares the same effective propagation term:
+Start from the classical radio link budget (in logarithmic units) for an SSB beam $k$:
 
 $$
-y_k=b+G_k(x_0,H,V)+e_k.
+P_{\mathrm{RX},k}
+=P_{\mathrm{TX}}+G_{\mathrm{TX},k}
++G_{\mathrm{UE}}-PL+S-L.
 $$
 
-The antenna gains depend on beam geometry and UE direction. The common offset $b$ absorbs the unknown link budget (transmit power, path loss, etc.). If the model were perfect, all beams would give the same value of $y_k-G_k$. Equivalently,
+Here $P_{\mathrm{TX}}$ is the reference-signal transmit power (dBm, per reference-signal RE), $G_{\mathrm{TX},k}$ is the beam-specific transmit antenna gain, $G_{\mathrm{UE}}$ is the receive antenna gain, $PL$ is the path loss, $S$ is the signed shadowing contribution (if not already included in $PL$), and $L$ denotes other losses. All gains and losses are in dB.
+
+For one MR and one serving cell, assume that all contributions except the modeled beam gain are common across beams. Group them into one unknown parameter:
+
+$$
+\boxed{b=P_{\mathrm{TX}}+G_{\mathrm{UE}}-PL+S-L.}
+$$
+
+The existing antenna model supplies $G_k(x_0,H,V)$ for the reported angles and original RF configuration. Any beam-specific transmit-power offsets must be included in $G_k$ consistently, not counted twice. Denote the measured beam RSRP (MR_SC_Info.beamRsrp) by $y_k$. The model then reduces to
+
+$$
+\boxed{y_k=b+G_k(x_0,H,V)+e_k,}
+$$
+
+where $e_k$ captures the remaining mismatch. The common offset $b$ is an effective link-budget term, not a separately measured path loss.
+
+If the model were perfect, all beams would give the same value of $y_k-G_k$. Equivalently,
 
 $$
 y_k-y_l=G_k-G_l.
 $$
 
-This is a testable prediction even without changing the RF configuration.
+The unknown propagation term cancels. This is precisely the physical assumption that the MR-level estimator tests without changing the RF configuration.
 
 ![SSB beam geometry and the UE direction in horizontal and vertical planes](estimator_beams.svg)
 
