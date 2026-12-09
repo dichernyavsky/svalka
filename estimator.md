@@ -18,7 +18,7 @@ This is a testable prediction even without changing the RF configuration.
 
 ![SSB beam geometry and the UE direction in horizontal and vertical planes](estimator_beams.svg)
 
-At the reported direction (H, V), the gain model returns one gain per beam. CHR independently provides the measured RSRP of those beams.
+At the reported direction (H, V), the gain model evaluates every beam pattern to obtain $G_k(x_0,H,V)$. CHR provides the measured RSRP of those beams. The figure is schematic, not a measured antenna pattern; AoA is a proxy for the effective propagation direction. B0 denotes the wide beam in the antenna library, shown with an orange dashed outline.
 
 ## 2. Inputs
 
