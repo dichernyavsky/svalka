@@ -251,3 +251,79 @@ Use a small documented `eps` in dB (`eps2=eps**2`); check numerical impact. For 
 ## 7. Acceptance criterion
 
 The new model must assign a defensible, individually estimated quality score to each supported MR–cell link at x0, demonstrate out-of-fit baseline beam calibration, and propagate that score into a differentiable, configuration-dependent uncertainty at x. Separate measurement noise, angular error and counterfactual model error conceptually. Clearly distinguish what is identified from existing CHR from what is still a prior requiring intervention data.
+
+## Comments 1
+
+Review of the first MR-level reconstruction report. The raw per-MR beam-profile mismatch is informative: positional matching gives median q = 6.16 dB (p95 = 13.24 dB), versus 9.21 dB with naive label matching, and 4.95 dB when excluding the wide beam. However, fix the following issues before integrating the scale into UQ. Keep the work at MR level; do not modify the handover model or initiate coverage optimization. Keep sigma_H = sigma_V = 2 degrees.
+
+### 1. Fix the pooled variance calculation (mandatory)
+
+The reported q_pool = 2.68 dB is inconsistent with the reported centered residual standard deviation of 6.41 dB, assuming both statistics use the same valid residuals and MRs. From the estimator in Section 3.3 and the definition of q_i,
+
+$$
+q_{pool}^2 = \frac{\sum_i (n_i-1)q_i^2}{\sum_i(n_i-1)}
+=\frac{\sum_i\sum_k e_{ik}^2}{\sum_i(n_i-1)}.
+$$
+
+Because the mean residual within each MR is zero by construction, the population variance of the concatenated residuals is
+
+$$
+\sigma_e^2=\frac{\sum_i\sum_k e_{ik}^2}{\sum_i n_i}.
+$$
+
+Therefore,
+
+$$
+q_{pool}=\sigma_e\sqrt{\frac{\sum_i n_i}{\sum_i(n_i-1)}}.
+$$
+
+The reported counts for n=2,...,8 are 306, 362, 538, 580, 531, 680, 1832. They imply 4,829 MRs, 29,352 valid beam residuals and 24,523 residual degrees of freedom. Thus the implied pooled scale on this sample is approximately 7.01 dB, not 2.68 dB. Using a sample rather than population variance for sigma_e makes a negligible difference here.
+
+Check the actual masks, sample membership, weights, denominator and units. Print the total residual sum of squares, total valid beam count, MR count, total degrees of freedom and both independently computed pooled estimates. If the reported scales refer to different samples, identify them explicitly and reconcile the numbers on an identical sample. The explanation that numerous low-error beams make the pooled scale smaller than the concatenated residual standard deviation does not hold for the stated estimator on the same residual set.
+
+Recompute the pooled scale for every matching variant, the shrinkage estimates (including their quantiles) and all dependent outputs. Use training-only pooled statistics for calibration/test evaluation; the 7.01 dB calculation above is a consistency check on the reported sample, not a prescribed training prior. Add an automated test of the pooled variance identity.
+
+### 2. Validate the beam matching across cells
+
+The newly identified columns are MR_SC_Info.beamRsrp (invalid value -999) and MR_SC_BeamRsrp_Index (invalid label -1). The correlation analysis on 400 MRs of one cell favors positional matching, but it does not establish a universal beam mapping.
+
+Repeat the matching audit across all 54 supported cells and available antenna/library configurations. Compare positional, naive label, fixed shifted label and, if useful, the best one-to-one assignment of measured positions to library beams. Fit any inferred mapping on training MRs and verify on separate MRs. Report per-cell matching stability, sample counts, missing/invalid entries and errors on identical valid subsets. Do not select a separate permutation for each MR merely to minimize its residual. Document any unresolved mapping cases rather than treating them as random antenna-model uncertainty.
+
+### 3. Investigate the wide beam and systematic model bias
+
+The drop in median q from 6.16 to 4.95 dB after excluding beam 0 is interesting, but the two reported variants have different sample sizes. Repeat the comparison on a matched MR subset with a valid wide beam and sufficient narrow beams.
+
+Fit the nuisance offset using only the narrow beams and independently predict the wide beam:
+
+$$
+\hat b_{i,narrow}=\operatorname{mean}_{k\in B_{i,narrow}}(y_{ik}-G_{ik}(x_0)),\qquad
+e_{i0}^{held}=y_{i0}-\hat b_{i,narrow}-G_{i0}(x_0).
+$$
+
+Report the signed residual distribution, mean/median bias, MAE/RMSE and dependence on hAoA, vAoA, cell and antenna configuration. Inspect residual bias for every beam as well, using held-out predictions where possible. Check the library/deployed power offsets, beam direction and gain conventions, especially for the wide beam. A systematic signed bias is potentially a correctable model error, not automatically zero-mean uncertainty.
+
+Do not remove the wide beam from the production RSRP model or introduce gain corrections without separate evidence and a documented validation comparison.
+
+### 4. Complete independent baseline calibration at x0 (mandatory)
+
+The reported standard deviation of e_ik/q_i = 0.914 is not independent evidence of calibration. By construction, for q_i > 0,
+
+$$
+\sum_k e_{ik}^2/q_i^2=n_i-1,
+$$
+
+and each MR's standardized residuals have zero mean. For the reported counts, assuming all these MRs have positive q_i, the concatenated population standard deviation is therefore
+
+$$
+\sqrt{24523/29352}\simeq 0.914.
+$$
+
+This is an algebraic identity, not a predictive reliability test. Handle any zero-q MRs explicitly.
+
+Perform the leave-one-beam-out protocol in Section 3.4: fit the offset and shrinkage scale without the held-out beam; predict that beam; fit a global calibration multiplier on a separate calibration split; evaluate empirical 68%, 90% and 95% interval coverage, NLL, MAE/RMSE and bias on an untouched test split. Include offset-estimation uncertainty, compare to a pooled constant scale, and assess whether individual MR scales improve held-out prediction relative to the constant baseline. Report results by beam count and beam type. Respect MR/cell grouping and reported-beam selection/censoring. Do not infer counterfactual interval calibration from this baseline test.
+
+### 5. Characterize the MR-level error
+
+Inspect q and calibrated held-out errors as functions of MR_SC_Info.cellRsrp, MR_SC_Info.hAoA, MR_SC_Info.vAoA, number of valid beams, cell and beam type. Show counts and uncertainty of summaries; control for beam count and wide-beam inclusion when comparing groups. Identify angular regions with systematic mismatch, and distinguish bias from residual spread. The spread of raw q alone does not prove that individual scales improve prediction: this must be established by the held-out test.
+
+Return a short follow-up report with the corrected statistics, mapping audit, wide-beam diagnostics, and held-out calibration plots/metrics before proceeding to the configuration-dependent error term. All observed RF configurations in the current report are E-TILT=6 degrees and E-AZIMUTH=0 degrees. The resulting baseline reconstruction calibration is not a calibration of the derivative of RSRP with respect to tilt or azimuth; intervention scales remain priors until before/after data are available.
