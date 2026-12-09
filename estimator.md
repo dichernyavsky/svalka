@@ -2,20 +2,18 @@
 
 ## 1. Idea
 
-Start from the classical radio link budget (in logarithmic units) for an SSB beam $k$:
+Start from the classical radio link budget for an SSB beam $k$:
 
 $$
-P_{\mathrm{RX},k}
-=P_{\mathrm{TX}}+G_{\mathrm{TX},k}
-+G_{\mathrm{UE}}-PL+S-L.
+P_{\mathrm{RX},k}=P_{\mathrm{TX}}+G_k-PL.
 $$
 
-Here $P_{\mathrm{TX}}$ is the reference-signal transmit power (dBm, per reference-signal RE), $G_{\mathrm{TX},k}$ is the beam-specific transmit antenna gain, $G_{\mathrm{UE}}$ is the receive antenna gain, $PL$ is the path loss, $S$ is the signed shadowing contribution (if not already included in $PL$), and $L$ denotes other losses. All gains and losses are in dB.
+Here $P_{\mathrm{TX}}$ is the reference-signal transmit power, $G_k$ is the beam gain, and $PL$ is the effective path loss (including other common gains and losses).
 
-For one MR and one serving cell, assume that all contributions except the modeled beam gain are common across beams. Group them into one unknown parameter:
+Assuming a common link budget across beams of the same MR, define
 
 $$
-\boxed{b=P_{\mathrm{TX}}+G_{\mathrm{UE}}-PL+S-L.}
+b=P_{\mathrm{TX}}-PL.
 $$
 
 The existing antenna model supplies $G_k(x_0,H,V)$ for the reported angles and original RF configuration. Any beam-specific transmit-power offsets must be included in $G_k$ consistently, not counted twice. Denote the measured beam RSRP (MR_SC_Info.beamRsrp) by $y_k$. The model then reduces to
