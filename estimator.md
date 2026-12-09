@@ -2,59 +2,59 @@
 
 ## 1. Idea
 
-Start from the classical radio link budget for an SSB beam $k$:
+The RSRP of beam $k$ is described by the link budget:
 
 $$
-P_{\mathrm{RX},k}=P_{\mathrm{TX}}+G_k-PL.
+\mathrm{RSRP}_k=P_{\mathrm{TX}}+G_k-PL.
 $$
 
-Here $P_{\mathrm{TX}}$ is the reference-signal transmit power, $G_k$ is the beam gain, and $PL$ is the effective path loss (including other common gains and losses).
+$P_{\mathrm{TX}}$ is the reference-signal transmit power per RE, $G_k$ is the beam gain towards the UE, and $PL$ is the effective path loss (including other common gains and losses).
 
-Assuming a common link budget across beams of the same MR, define
-
-$$
-b=P_{\mathrm{TX}}-PL.
-$$
-
-The existing antenna model supplies $G_k(x_0,H,V)$ for the reported angles and original RF configuration. Any beam-specific transmit-power offsets must be included in $G_k$ consistently, not counted twice. Denote the measured beam RSRP (MR_SC_Info.beamRsrp) by $y_k$. The model then reduces to
+For one MR, assume that $P_{\mathrm{TX}}$ and $PL$ are the same for all beams. Define $b=P_{\mathrm{TX}}-PL$. Let $y_k$ be the measured beam RSRP. Then
 
 $$
 \boxed{y_k=b+G_k(x_0,H,V)+e_k,}
 $$
 
-where $e_k$ captures the remaining mismatch. The common offset $b$ is an effective link-budget term, not a separately measured path loss.
+where $G_k$ is calculated by the existing antenna model at the original RF configuration $x_0$, and $e_k$ is the error. Include any beam-specific power offsets in $G_k$ only once.
 
-If the model were perfect, all beams would give the same value of $y_k-G_k$. Equivalently,
+If the model were perfect, the difference between two measured beam RSRPs would equal the difference between their gains:
 
 $$
 y_k-y_l=G_k-G_l.
 $$
 
-The unknown propagation term cancels. This is precisely the physical assumption that the MR-level estimator tests without changing the RF configuration.
+The unknown $b$ cancels. We can therefore test the model using the measured beams of a single MR.
 
 ![SSB beam geometry and the UE direction in horizontal and vertical planes](estimator_beams.svg)
 
-At the reported direction (H, V), the gain model evaluates every beam pattern to obtain $G_k(x_0,H,V)$. CHR provides the measured RSRP of those beams. The figure is schematic, not a measured antenna pattern; AoA is a proxy for the effective propagation direction. B0 denotes the wide beam in the antenna library, shown with an orange dashed outline.
+For the reported angles $(H,V)$, the model calculates one gain per beam. CHR provides one measured RSRP per reported beam. B0 is the wide beam (orange dashed outline). The beam patterns are schematic; the reported AoA is used as the direction input.
 
 ## 2. Inputs
 
-| Symbol | Actual field / source |
+| Symbol | Field / source |
 |---|---|
 | Cell | **CellIndex** |
 | $y_k$ | **MR_SC_Info.beamRsrp** (dBm; -999 invalid) |
 | Beam label | **MR_SC_BeamRsrp_Index** (-1 invalid) |
 | $H,V$ | **MR_SC_Info.hAoA**, **MR_SC_Info.vAoA** |
 | $x_0$ | ParameterRf_org.csv: **E-TILT**, **E-AZIMUTH** |
-| Beam library selection | engineer_param_base.csv: **Antenna_Type**, **Maxbeamnum**, **RimAlgoSwitch** |
-| $G_k$ | ExplicitAntennaGain evaluated at $x_0$ |
+| Beam library | engineer_param_base.csv: **Antenna_Type**, **Maxbeamnum**, **RimAlgoSwitch** |
+| $G_k$ | ExplicitAntennaGain at $x_0$ |
 
-Use the audited positional matching: compare position $k$ of the measured RSRP vector with library beam $k$. This is an empirical mapping supported by this dataset, not a universal rule. Preserve original positions when filtering invalid beams.
+Use positional matching: compare position $k$ in the measured vector with beam $k$ in the library. This is supported by the current data but is not proven for every cell. Keep original positions when removing invalid beams.
 
-Neither **MR_SC_Info.cellRsrp** nor **MR_SC_Info.cellRsrpCalc** is needed for this estimator.
+The estimator does not use **MR_SC_Info.cellRsrp** or **MR_SC_Info.cellRsrpCalc**.
 
-## 3. Estimate the error for one MR
+## 3. Error for one MR
 
-Compute $b_k=y_k-G_k$. The best common offset in least squares is
+Each beam gives an estimate of the same unknown $b$:
+
+$$
+b_k=y_k-G_k.
+$$
+
+If the model is correct, all $b_k$ should be equal. Fit a single common value by minimizing the squared RSRP errors:
 
 $$
 \hat b=\arg\min_b\sum_k(y_k-b-G_k)^2
@@ -63,7 +63,7 @@ $$
 
 Example with four valid beams (illustrative values):
 
-| Beam | Measured $y_k$ (dBm) | Gain $G_k$ (dB) | $b_k$ (dBm) | Predicted $\hat y_k$ (dBm) | Residual $e_k$ (dB) |
+| Beam | Measured $y_k$ (dBm) | Gain $G_k$ (dB) | $b_k$ (dBm) | Predicted $\hat y_k$ (dBm) | Error $e_k$ (dB) |
 |---|---:|---:|---:|---:|---:|
 | 1 | -110 | 10 | -120 | -113 | +3 |
 | 2 | -109 | 15 | -124 | -108 | -1 |
@@ -74,31 +74,37 @@ Here $\hat b=-123$ dBm and $\hat y_k=\hat b+G_k$.
 
 ![Fitting the common propagation term and measuring the remaining beam-profile mismatch](estimator.svg)
 
-Changing $b$ shifts all predicted powers together but cannot change the relative beam profile. The remaining residuals measure the mismatch that cannot be removed by fitting a common propagation term.
+Changing $b$ shifts the predicted RSRP of all beams by the same amount. It cannot change the shape of the beam profile. The remaining errors show how poorly the model reproduces the measured differences between beams.
+
+For MR $i$ with $n_i$ valid beams:
 
 $$
-e_k=y_k-\hat b-G_k,\qquad
-\boxed{q_i^2=\frac{\sum_{k=1}^{n_i}e_{ik}^2}{n_i-1}}.
+e_{ik}=y_{ik}-\hat b_i-G_{ik},\qquad
+\boxed{q_i^2=\frac{\sum_k e_{ik}^2}{n_i-1}}.
 $$
 
-The denominator is $n_i-1$ because one parameter was fitted. In this example, $q_i=\sqrt{20/3}=2.58$ dB. This is one model-quality score per MR. Equivalently,
+We divide by $n_i-1$ because we fitted one parameter. In the example, $q_i=\sqrt{20/3}=2.58$ dB.
+
+Equivalently, the same error can be calculated directly from beam differences:
 
 $$
 q_i^2=\frac{1}{n_i(n_i-1)}
 \sum_{k<l}[(y_{ik}-y_{il})-(G_{ik}-G_{il})]^2.
 $$
 
-The estimator is invariant to a common RSRP shift and directly tests the relative powers predicted by the model. It captures combined model/input mismatch, including AoA errors, multipath, measurement noise and imperfect beam geometry; it is not a pure antenna-pattern variance.
+Thus $q_i$ is one error estimate per MR. It includes any mismatch caused by the antenna model, AoA errors, multipath, measurement noise or incorrect beam matching. It is not a pure antenna-gain error.
 
-## 4. Stabilize the estimate (shrinkage)
+## 4. Shrinkage
 
-An MR with two valid beams gives only one residual degree of freedom. Use the training-set pooled variance as a prior:
+With only two valid beams, the individual error estimate is unreliable. Calculate a common variance over the training MRs:
 
 $$
 q_{\mathrm{pool}}^2=
 \frac{\sum_i\sum_k e_{ik}^2}{\sum_i(n_i-1)}
 =\frac{\sum_i(n_i-1)q_i^2}{\sum_i(n_i-1)}.
 $$
+
+Combine the individual and common estimates:
 
 $$
 \boxed{
@@ -107,15 +113,21 @@ w_i=\frac{n_i-1}{n_i-1+\nu}.
 }
 $$
 
-The current implementation uses $\nu=4$: fewer valid beams means more weight on the pooled estimate. For fewer than two valid beams, use a flagged pooled fallback.
+The current implementation uses $\nu=4$. Fewer valid beams means more weight on the common estimate. For fewer than two valid beams, use the pooled value and flag the fallback.
 
-Corrected reported results: 4,829 MRs, 29,352 valid beam measurements, $q_{\mathrm{pool}}=7.01$ dB, median $q_i=6.16$ dB, median $\tilde q_i=6.58$ dB.
+Reported results: 4,829 MRs, 29,352 valid beam measurements, pooled error 7.01 dB, median raw error 6.16 dB, median shrunk error 6.58 dB.
 
 ## 5. Connection to UQ
 
-The anchored RSRP model predicts a gain difference $\Delta G(x)=g(x)-g(x_0)$ using a consistent gain definition. Its counterfactual error is the change in model discrepancy between configurations. A large baseline $q_i$ is a reason to distrust the modeled response for that MR, but does not directly measure the response error.
+The RSRP model predicts a change in gain:
 
-A proposed local uncertainty prior is
+$$
+\Delta G(x)=g(x)-g(x_0),
+$$
+
+using the same gain definition at both configurations. If the model poorly describes a particular MR at $x_0$, we have less reason to trust its predicted RSRP change. But $q_i$ does not directly measure that change error.
+
+The proposed model-error variance is
 
 $$
 s_{\mathrm{model},i}^2(x)=q_{i,\mathrm{cal}}^2
@@ -125,8 +137,8 @@ s_{\mathrm{model},i}^2(x)=q_{i,\mathrm{cal}}^2
 \right].
 $$
 
-This term vanishes at $x_0$. Calibrate the baseline scale $q_{i,\mathrm{cal}}$ on held-out beams: fit the offset and scale without the test beam, then evaluate its prediction error. The intervention scales $\ell_V,\ell_H$ remain priors without before/after RF data. Keep HAOA/VAOA uncertainties at 2 degrees; check for possible double-counting of angular errors.
+It is zero when the RF parameters are unchanged. Calibrate $q_{i,\mathrm{cal}}$ at $x_0$ by predicting held-out beams using the offset and error scale fitted on the other beams. The scales $\ell_V,\ell_H$ cannot be calibrated without before/after RF data.
 
-The diagnostic offset does not replace the production RSRP anchor. No change to handover or coverage optimization is implied.
+Keep HAOA/VAOA uncertainties at 2 degrees and check whether their contribution is already included in the beam errors. The fitted $\hat b$ is used only for this error estimate; do not replace the existing RSRP anchor or change handover or coverage optimization.
 
-See [MR_level_UQ_calibration.md](MR_level_UQ_calibration.md) for the full task and calibration protocol.
+See [MR_level_UQ_calibration.md](MR_level_UQ_calibration.md) for the full task.
