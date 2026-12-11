@@ -26,7 +26,7 @@ $$
 
 The unknown $b$ cancels. We can therefore test the model using the measured beams of a single MR.
 
-![SSB beam geometry and the UE direction in horizontal and vertical planes](estimator_beams.svg)
+![SSB beam geometry and the UE direction in horizontal and vertical planes](estimator_beams.jpg)
 
 For the reported angles $(H,V)$, the model calculates one gain per beam. CHR provides one measured RSRP per reported beam. B0 is the wide beam (orange dashed outline). The beam patterns are schematic; the reported AoA is used as the direction input.
 
@@ -72,7 +72,7 @@ Example with four valid beams (illustrative values):
 
 Here $\hat b=-123$ dBm and $\hat y_k=\hat b+G_k$.
 
-![Fitting the common propagation term and measuring the remaining beam-profile mismatch](estimator.svg)
+![Fitting the common propagation term and measuring the remaining beam-profile mismatch](estimator.jpg)
 
 Changing $b$ shifts the predicted RSRP of all beams by the same amount. It cannot change the shape of the beam profile. The remaining errors show how poorly the model reproduces the measured differences between beams.
 
